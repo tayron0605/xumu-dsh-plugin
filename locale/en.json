@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "title": "Xumu woodcarving studio",
+    "description": "Open the Xumu 3D woodcarving studio as an app in the DSH left sidebar.",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": "Xumu"
+}

@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Xumu plugins",
+    "zh": "许木插件"
+  },
+  "description": {
+    "en": "Plugins for the Xumu woodcarving studio.",
+    "zh": "《许木》木雕工坊相关插件。"
+  },
+  "metadata": {
+    "categories": {
+      "fun": {
+        "title": {
+          "en": "Fun",
+          "zh": "趣味"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-xumu",
+      "title": {
+        "en": "Xumu woodcarving studio",
+        "zh": "许木木雕工坊"
+      },
+      "description": {
+        "en": "Open the Xumu 3D woodcarving studio as an app in the DSH left sidebar.",
+        "zh": "在 DSH 左侧菜单打开《许木》3D 木雕工坊。"
+      },
+      "icon": "https://raw.githubusercontent.com/tayron0605/xumu-dsh-plugin/main/assets/icon-180.png",
+      "author": "tayron0605",
+      "homepage": "https://github.com/tayron0605/xumu-dsh-plugin",
+      "repository": {
+        "url": "https://github.com/tayron0605/xumu-dsh-plugin"
+      },
+      "metadata": {
+        "category": "fun",
+        "keywords": [
+          "woodcarving",
+          "game",
+          "threejs"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796701847,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}

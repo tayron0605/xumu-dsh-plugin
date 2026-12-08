@@ -1,0 +1,59 @@
+{
+  "name": "dsh-plugin-xumu",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Open the Xumu 3D woodcarving studio as an app in the DSH left sidebar.",
+  "license": "MIT",
+  "author": "tayron0605",
+  "homepage": "https://github.com/tayron0605/xumu-dsh-plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tayron0605/xumu-dsh-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tayron0605/xumu-dsh-plugin/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "woodcarving",
+    "threejs",
+    "game"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "game",
+    "locale",
+    "docs",
+    "icon.svg",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

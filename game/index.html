@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#100c09" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <meta
+      name="description"
+      content="许木，一款在浏览器里自由雕刻木头的 3D 小游戏。选刀、听木、落凿，把一块长方体木头变成你的作品。"
+    />
+    <title>许木 · 木雕工坊</title>
+    <script type="module" crossorigin src="./assets/index-ByC3IKi-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D2W6lcem.css" />
+  </head>
+  <body>
+    <svg class="ink-filters" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="ink-rough" x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.018 0.045"
+            numOctaves="2"
+            seed="9"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="3.4"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <filter id="ink-rough-strong" x="-16%" y="-16%" width="132%" height="132%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.012 0.035"
+            numOctaves="3"
+            seed="4"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="6.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+    <div id="app">
+      <canvas id="stage" aria-label="3D 木雕工作台，拖动鼠标进行雕刻"></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="scene-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand" aria-label="许木 · 木雕工坊">
+          <img class="brand-logo" src="brand-logo.png" alt="许木" width="220" height="104" />
+        </div>
+
+        <nav id="commission-tabs" class="commission-tabs" aria-label="当前关卡与自由创作"></nav>
+
+        <div class="top-actions">
+          <button
+            id="view-reset"
+            class="icon-button"
+            type="button"
+            aria-label="复位视角"
+            title="复位视角 (V)"
+          ></button>
+          <button
+            id="sound-toggle"
+            class="icon-button"
+            type="button"
+            aria-label="开关声音"
+            title="开关声音"
+          ></button>
+          <button
+            id="help-open"
+            class="icon-button"
+            type="button"
+            aria-label="查看玩法说明"
+            title="玩法说明 (H)"
+          ></button>
+          <button
+            id="panel-toggle"
+            class="icon-button mobile-only"
+            type="button"
+            aria-label="打开工坊面板"
+            aria-expanded="false"
+            title="工坊面板"
+          ></button>
+        </div>
+      </header>
+
+      <aside id="tool-rail" class="tool-rail" aria-label="雕刻工具">
+        <div id="tool-buttons" class="tool-buttons"></div>
+        <div class="rail-rule" aria-hidden="true"></div>
+        <button
+          id="observe-mode"
+          class="tool-button observe-button"
+          type="button"
+          aria-pressed="false"
+        >
+          <span class="tool-icon" data-icon="eye"></span>
+          <span class="tool-label">观察</span>
+          <span class="tool-key">O</span>
+        </button>
+      </aside>
+
+      <aside id="studio-panel" class="studio-panel" aria-label="作品与雕刻设置">
+        <button id="panel-close" class="panel-close" type="button" aria-label="收起面板"></button>
+        <div class="panel-scroll">
+          <section class="commission-card">
+            <div class="eyebrow">
+              <span id="commission-seal" class="commission-seal">自</span>
+              <span id="commission-subtitle">让木纹引路</span>
+              <span id="best-badge" class="best-badge" hidden>已通关</span>
+            </div>
+            <h1 id="commission-title" class="commission-title">自由创作</h1>
+            <p id="commission-story" class="commission-story"></p>
+            <div class="goal-block">
+              <span class="goal-kicker">本单目标</span>
+              <p id="commission-goal"></p>
+            </div>
+
+            <div id="similarity-block" class="similarity-block" hidden>
+              <div class="similarity-heading">
+                <span>雕刻进度</span>
+                <strong id="similarity-value">0%</strong>
+              </div>
+              <div
+                class="meter"
+                role="progressbar"
+                aria-label="雕刻进度"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span id="similarity-fill"></span>
+              </div>
+            </div>
+
+            <div id="ghost-row" class="ghost-row">
+              <div>
+                <span class="ghost-title">参考轮廓</span>
+                <small id="ghost-detail">看见藏在木头里的形状</small>
+              </div>
+              <button
+                id="ghost-toggle"
+                class="switch"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="显示或隐藏参考轮廓"
+              >
+                <span></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="stats-strip" aria-label="雕刻数据">
+            <div>
+              <strong id="stat-removed">0%</strong>
+              <span>已去木</span>
+            </div>
+            <div>
+              <strong id="stat-strokes">0</strong>
+              <span>落刀</span>
+            </div>
+            <div>
+              <strong id="stat-time">00:00</strong>
+              <span>用时</span>
+            </div>
+          </section>
+
+          <section class="settings-block">
+            <div class="section-label">雕琢手感</div>
+
+            <label class="slider-row" for="brush-size">
+              <span class="slider-heading">刀口 <b id="brush-size-value">20 mm</b></span>
+              <input
+                id="brush-size"
+                type="range"
+                min="8"
+                max="34"
+                step="1"
+                value="10"
+                aria-label="刀口大小"
+              />
+            </label>
+
+            <label class="slider-row" for="pressure">
+              <span class="slider-heading">力度 <b id="pressure-value">30%</b></span>
+              <input
+                id="pressure"
+                type="range"
+                min="30"
+                max="145"
+                step="1"
+                value="30"
+                aria-label="下刀力度"
+              />
+            </label>
+
+            <div class="toggle-row">
+              <div>
+                <span>对称雕刻</span>
+                <small>沿当前视角中线镜像落刀</small>
+              </div>
+              <button
+                id="symmetry-toggle"
+                class="switch"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="开关对称雕刻"
+              >
+                <span></span>
+              </button>
+            </div>
+          </section>
+
+          <section class="history-actions" aria-label="编辑历史">
+            <button id="undo-button" class="text-button" type="button">
+              <span data-icon="undo"></span>撤销
+            </button>
+            <button id="redo-button" class="text-button" type="button">
+              <span data-icon="redo"></span>重做
+            </button>
+            <button id="reset-button" class="text-button danger" type="button">
+              <span data-icon="reset"></span>重来
+            </button>
+          </section>
+
+          <p id="tool-tip" class="sr-only" aria-live="polite">
+            切割 · 沿当前镜头画线，一次切开整块木料
+          </p>
+        </div>
+      </aside>
+
+      <div id="drawer-scrim" class="drawer-scrim" hidden></div>
+
+      <div class="camera-hint">
+        <span><kbd>左键</kbd> 下刀</span>
+        <span><kbd>右键</kbd> 旋转</span>
+        <span><kbd>滚轮</kbd> 远近</span>
+        <span><kbd>[ ]</kbd> 刀口</span>
+      </div>
+
+      <div class="mode-toast" id="mode-indicator" hidden>
+        <span data-icon="eye"></span>
+        <span>观察模式 · 左键旋转视角</span>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="loading-screen" class="loading-screen" aria-live="polite">
+        <div class="loading-inner">
+          <img class="loading-logo" src="brand-logo.png" alt="许木" width="220" height="104" />
+          <div id="loading-caption" class="loading-caption">正在备料 · 磨刀 · 静心</div>
+          <div class="loading-track"><span></span></div>
+        </div>
+      </div>
+
+      <dialog id="help-dialog" class="modal help-modal">
+        <div class="modal-shell">
+          <button
+            class="modal-close"
+            type="button"
+            data-close="help-dialog"
+            aria-label="关闭玩法说明"
+          ></button>
+          <div class="modal-eyebrow">WORKSHOP NOTES</div>
+          <h2>一凿一世界</h2>
+          <p class="modal-lead">
+            面前是一块完好的长方体木料。用不同的刀，把不需要的部分一点点凿去，剩下的就是你的作品。
+          </p>
+          <div class="help-grid">
+            <section>
+              <h3>持刀</h3>
+              <p>
+                <kbd>左键</kbd> 按住并在木头上拖动下刀，<kbd>右键</kbd> 拖动旋转作品，<kbd
+                  >滚轮</kbd
+                >
+                拉近拉远。
+              </p>
+              <p>触屏：单指下刀，双指旋转与缩放。</p>
+            </section>
+            <section>
+              <h3>五把刀</h3>
+              <p>
+                <b>切割</b>沿镜头画线快速切开整块木料，<b>平口刀</b>宽口浅削，<b>V口刀</b>勾线，
+                <b>砂纸</b>磨平刀痕，<b>补木</b>填回凹处。
+              </p>
+            </section>
+            <section>
+              <h3>关卡</h3>
+              <p>
+                从凝气期开始，参照轮廓雕出作品；进度达到 100%
+                后自动通关，点击下一关继续。自由创作可从顶部进入。
+              </p>
+            </section>
+            <section>
+              <h3>快捷键</h3>
+              <p>
+                <kbd>1</kbd>–<kbd>5</kbd> 切换工具 · <kbd>O</kbd> 观察 · <kbd>G</kbd> 轮廓 ·
+                <kbd>M</kbd> 对称
+              </p>
+              <p><kbd>V</kbd> 复位视角 · <kbd>H</kbd> 查看说明</p>
+              <p>
+                <kbd>⌘/Ctrl + Z</kbd> 撤销 · <kbd>⇧ + ⌘/Ctrl + Z</kbd> 重做 · <kbd>[</kbd>
+                <kbd>]</kbd> 调整刀口
+              </p>
+            </section>
+          </div>
+          <div class="modal-note">顺着木纹慢慢落刀，作品成形后继续下一段旅程。</div>
+        </div>
+      </dialog>
+
+      <dialog id="confirm-dialog" class="modal confirm-modal">
+        <div class="modal-shell compact">
+          <div class="modal-eyebrow">再想一息</div>
+          <h2 id="confirm-title">重新取一块木料？</h2>
+          <p id="confirm-message" class="modal-lead"></p>
+          <div class="confirm-actions">
+            <button id="confirm-cancel" class="ghost-button" type="button">再想想</button>
+            <button id="confirm-accept" class="solid-button" type="button">确定</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="result-dialog" class="modal result-modal">
+        <div class="result-shell">
+          <div class="result-photo-wrap">
+            <img id="result-photo" alt="刚完成的木雕作品" />
+            <div class="result-photo-shade"></div>
+            <div class="result-photo-caption">
+              <span>许木</span>
+              <span id="result-photo-title">作品留影</span>
+            </div>
+          </div>
+          <div class="result-content">
+            <div class="modal-eyebrow" id="result-eyebrow">作品完成</div>
+            <h2 id="result-title">落刀成器</h2>
+            <p id="result-message" class="result-message"></p>
+            <div class="result-stats">
+              <div><span>已去木</span><b id="result-removed">0%</b></div>
+              <div><span>落刀</span><b id="result-strokes">0</b></div>
+              <div><span>用时</span><b id="result-time">00:00</b></div>
+            </div>
+            <div class="result-actions">
+              <button id="download-photo" class="ghost-button" type="button">
+                <span data-icon="download"></span>保存相片
+              </button>
+              <button id="continue-button" class="solid-button" type="button">下一关</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <div id="webgl-fallback" class="webgl-fallback" hidden>
+        <img
+          class="loading-logo fallback-logo"
+          src="brand-logo.png"
+          alt="许木"
+          width="520"
+          height="252"
+        />
+        <h1>这张桌子暂时摆不开</h1>
+        <p>你的浏览器没有开启 WebGL。请换一个支持 3D 图形的现代浏览器，再来落刀。</p>
+      </div>
+
+      <noscript>
+        <div class="webgl-fallback">
+          <h1>需要开启 JavaScript</h1>
+          <p>木雕工坊需要 JavaScript 才能运转。</p>
+        </div>
+      </noscript>
+    </div>
+  </body>
+</html>
